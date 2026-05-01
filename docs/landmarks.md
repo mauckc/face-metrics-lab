@@ -4,8 +4,10 @@ MediaPipe Face Landmarker returns many normalized face landmarks. This MVP uses 
 
 ## Mouth landmarks
 
+- `0`: upper outer lip reference
 - `13`: upper inner lip
 - `14`: lower inner lip
+- `17`: lower outer lip reference
 - `61`: left mouth corner
 - `291`: right mouth corner
 
@@ -22,6 +24,7 @@ MediaPipe Face Landmarker returns many normalized face landmarks. This MVP uses 
 
 ## Face oval and face bounds landmarks
 
+- `9`: mid-brow / upper face reference used by rough scoring proxies
 - `10`: upper forehead reference
 - `152`: chin reference
 - `234`: left cheek reference
@@ -33,6 +36,17 @@ MediaPipe Face Landmarker returns many normalized face landmarks. This MVP uses 
 - `1`: nose tip reference
 - `4`: central nose reference
 - `6`: upper nose bridge reference
+- `49`: left nose side reference
+- `129`: left nose wing reference
+- `279`: right nose side reference
+- `358`: right nose wing reference
 - `168`, `197`, `195`, `5`, `19`, `94`, `2`, and `164`: selected nose overlay references
+
+## Brow and jaw landmarks
+
+- `55`, `65`, `105`: approximate left eyebrow references
+- `285`, `295`, `334`: approximate right eyebrow references
+- `58`, `172`: approximate left jaw / mandible references
+- `288`, `397`: approximate right jaw / mandible references
 
 MediaPipe exposes many more landmarks than this repo uses. Add new landmark IDs to this document whenever new metrics depend on them.

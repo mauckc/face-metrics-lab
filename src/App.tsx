@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { CameraPanel } from "./components/CameraPanel";
+import { FeatureReportPanel } from "./components/FeatureReportPanel";
+import { FeatureSummaryPanel } from "./components/FeatureSummaryPanel";
 import { MetricsPanel } from "./components/MetricsPanel";
 import { PrivacyNotice } from "./components/PrivacyNotice";
 import {
@@ -13,7 +15,9 @@ import {
   type CalibrationState,
 } from "./metrics/calibration";
 import { smoothFaceMetrics, type SmoothingState } from "./metrics/smoothing";
-import type { FaceMetric, OverlayOptions, QualityChecks, TrackingState } from "./vision/landmarkTypes";
+import { createCompositeFeatureReport } from "./scoring/report";
+import type { CompositeFeatureReport } from "./scoring/types";
+import type { FaceMetric, NormalizedPoint, OverlayOptions, QualityChecks, TrackingState } from "./vision/landmarkTypes";
 
 const DEFAULT_OPTIONS: OverlayOptions = {
   showSparsePoints: true,
@@ -35,10 +39,16 @@ export default function App(): ReactElement {
   const [calibration, setCalibration] = useState<CalibrationState>(EMPTY_CALIBRATION);
   const [options, setOptions] = useState<OverlayOptions>(DEFAULT_OPTIONS);
   const [blinkThreshold, setBlinkThreshold] = useState(0.16);
+  const [showFeatureReport, setShowFeatureReport] = useState(false);
+  const [debugFeatureReport, setDebugFeatureReport] = useState(false);
+  const [featureReport, setFeatureReport] = useState<CompositeFeatureReport>(() =>
+    createCompositeFeatureReport({ landmarks: [], metrics: [], trackingState: "no-face" }),
+  );
   const [error, setError] = useState<string | null>(null);
   const smoothingRef = useRef<SmoothingState>({});
   const calibrationRef = useRef<CalibrationState>(EMPTY_CALIBRATION);
   const trackingStateRef = useRef<TrackingState>("no-face");
+  const lastDebugLogRef = useRef(0);
 
   function updateOption(key: keyof OverlayOptions): void {
     setOptions((current) => ({
@@ -52,7 +62,7 @@ export default function App(): ReactElement {
     setTrackingState(state);
   }
 
-  function handleMetricsChange(rawMetrics: FaceMetric[]): void {
+  function handleMetricsChange(rawMetrics: FaceMetric[], landmarks: NormalizedPoint[], faceCount: number): void {
     const { metrics: smoothedMetrics, state } = smoothFaceMetrics(rawMetrics, smoothingRef.current);
     smoothingRef.current = state;
 
@@ -65,7 +75,21 @@ export default function App(): ReactElement {
 
     const calibratedMetrics = applyCalibration(smoothedMetrics, nextCalibration.baseline);
     setMetrics(calibratedMetrics);
-    setQualityChecks(calculateQualityChecks(calibratedMetrics, trackingStateRef.current, nextCalibration.status === "calibrated"));
+    const nextTrackingState = faceCount === 1 ? "tracking" : trackingStateRef.current;
+    const nextQualityChecks = calculateQualityChecks(calibratedMetrics, nextTrackingState, nextCalibration.status === "calibrated");
+    const nextFeatureReport = createCompositeFeatureReport({
+      landmarks,
+      metrics: calibratedMetrics,
+      trackingState: nextTrackingState,
+    });
+
+    setQualityChecks(nextQualityChecks);
+    setFeatureReport(nextFeatureReport);
+
+    if (debugFeatureReport && now - lastDebugLogRef.current >= 1000) {
+      console.log("CompositeFeatureReport", nextFeatureReport);
+      lastDebugLogRef.current = now;
+    }
   }
 
   function handleStartCalibration(): void {
@@ -120,6 +144,22 @@ export default function App(): ReactElement {
           />
           Show landmark IDs
         </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={showFeatureReport}
+            onChange={() => setShowFeatureReport((current) => !current)}
+          />
+          Show experimental feature report
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={debugFeatureReport}
+            onChange={() => setDebugFeatureReport((current) => !current)}
+          />
+          Debug feature report
+        </label>
         <label className="threshold-control">
           Blink threshold
           <input
@@ -135,21 +175,31 @@ export default function App(): ReactElement {
       </section>
 
       <div className="workspace">
-        <CameraPanel
-          options={options}
-          blinkThreshold={blinkThreshold}
-          onMetricsChange={handleMetricsChange}
-          onTrackingChange={handleTrackingChange}
-          onError={setError}
-        />
-        <MetricsPanel
-          metrics={metrics}
-          trackingState={trackingState}
-          qualityChecks={qualityChecks}
-          calibrationStatus={calibration.status}
-          calibrationProgress={getCalibrationProgress(calibration, performance.now())}
-          onStartCalibration={handleStartCalibration}
-        />
+        <div className="camera-column">
+          <CameraPanel
+            options={options}
+            blinkThreshold={blinkThreshold}
+            onMetricsChange={handleMetricsChange}
+            onTrackingChange={handleTrackingChange}
+            onError={setError}
+          />
+          <FeatureSummaryPanel
+            report={featureReport}
+            showDetails={showFeatureReport}
+            onToggleDetails={() => setShowFeatureReport((current) => !current)}
+          />
+          {showFeatureReport ? <FeatureReportPanel report={featureReport} /> : null}
+        </div>
+        <div className="inspector-stack">
+          <MetricsPanel
+            metrics={metrics}
+            trackingState={trackingState}
+            qualityChecks={qualityChecks}
+            calibrationStatus={calibration.status}
+            calibrationProgress={getCalibrationProgress(calibration, performance.now())}
+            onStartCalibration={handleStartCalibration}
+          />
+        </div>
       </div>
     </main>
   );
