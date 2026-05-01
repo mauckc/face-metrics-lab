@@ -16,7 +16,7 @@ export function CameraPanel({
 }: {
   options: OverlayOptions;
   blinkThreshold: number;
-  onMetricsChange: (metrics: FaceMetric[]) => void;
+  onMetricsChange: (metrics: FaceMetric[], landmarks: NormalizedPoint[], faceCount: number) => void;
   onTrackingChange: (state: TrackingState) => void;
   onError: (message: string | null) => void;
 }): ReactElement {
@@ -101,7 +101,7 @@ export function CameraPanel({
         });
 
         onTrackingChange(trackingState);
-        onMetricsChange(metrics);
+        onMetricsChange(metrics, landmarks, faceCount);
         frameRef.current = requestAnimationFrame(renderFrame);
       };
 
@@ -110,7 +110,7 @@ export function CameraPanel({
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
       setStatus("error");
-      onMetricsChange([]);
+      onMetricsChange([], [], 0);
       onTrackingChange("no-face");
       onError(getFriendlyErrorMessage(error));
     }

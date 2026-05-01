@@ -14,6 +14,8 @@ Metric categories:
 - Interpreted states: UI states derived from raw geometry, such as blink estimate.
 - Experimental: rough geometric probes with wider caveats.
 
+Raw metrics are direct geometric readings from the current camera frame. Feature scores are a separate heuristic layer that maps selected metrics and landmark measurements onto `0` to `100` ranges. See [scoring.md](scoring.md) for the experimental feature report formulas, weights, confidence behavior, and caveats.
+
 ## Mouth open ratio
 
 - Formula: vertical inner-lip distance divided by mouth width.

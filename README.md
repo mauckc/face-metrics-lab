@@ -67,6 +67,14 @@ npm run lint
 
 See [docs/metrics.md](docs/metrics.md) for formulas, landmark IDs, and caveats.
 
+## Experimental feature report
+
+The app includes an optional local-only **Experimental Feature Score** report. It uses simple landmark geometry heuristics to show feature-level scores and a weighted composite score for entertainment and geometry exploration.
+
+The report is experimental, camera-dependent, and not an objective measure of attractiveness or personal value. It does not upload images, video, landmarks, or metrics, and it does not perform identity recognition, face matching, demographic inference, medical claims, psychological claims, ranking, auth, storage, or leaderboards.
+
+See [docs/scoring.md](docs/scoring.md) for feature formulas, target ranges, landmark choices, weights, confidence behavior, and caveats.
+
 ## Development roadmap
 
 - Add calibration controls for blink threshold and face-centered scoring.
