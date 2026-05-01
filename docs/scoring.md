@@ -13,6 +13,8 @@ This is for entertainment and geometry exploration only. It is camera-dependent,
 
 Feature scores with missing data or low confidence are excluded from the weighted composite. Quality features mainly adjust report confidence and warnings; they do not dominate the composite feature score.
 
+Before roll-sensitive feature measurements are calculated, the scoring layer builds a temporary face-local landmark set by rotating the current landmarks around the detected face center until the eye line is level. This aligned copy is used for vertical-distance and left/right symmetry features. The original landmarks remain local to the browser and are not uploaded or stored.
+
 ## Feature list
 
 ### Eyes
@@ -65,7 +67,7 @@ Facial width-to-height proxy:
 
 Facial thirds balance:
 
-- Formula: compares brow-to-nose, nose-to-mouth, and mouth-to-chin vertical segments.
+- Formula: compares brow-to-nose, nose-to-mouth, and mouth-to-chin vertical segments in the roll-aligned face-local coordinate space.
 - Landmarks: `9`, `1`, `13`, `152`.
 - Direction: experimental higher is better.
 - Caveat: MediaPipe does not provide a reliable hairline, so the upper third is approximate and lower confidence.
@@ -88,7 +90,7 @@ Chin height ratio:
 
 Jaw symmetry:
 
-- Formula: compares left and right jaw distances from the estimated face midline.
+- Formula: compares left and right jaw distances from the estimated face midline in the roll-aligned face-local coordinate space.
 - Landmarks: `172`, `397`.
 - Direction: higher is better.
 - Caveat: yaw and uneven lighting at the face edge can distort the score.
@@ -97,21 +99,21 @@ Jaw symmetry:
 
 Horizontal symmetry score:
 
-- Formula: reuses the live metric comparing left/right landmark distances from the estimated vertical midline.
+- Formula: compares left/right landmark distances from the estimated vertical midline in the roll-aligned face-local coordinate space.
 - Landmarks: pairs `33/263`, `61/291`, `234/454`, `93/323`, `132/361`.
 - Direction: higher is better.
 - Caveat: this is a rough geometric balance score, not a biological or aesthetic judgment.
 
 Eye symmetry score:
 
-- Formula: compares eye width, eye openness, and vertical eye position.
+- Formula: compares eye width, eye openness, and vertical eye position in the roll-aligned face-local coordinate space.
 - Landmarks: eye groups `33`, `133`, `159`, `145`, `263`, `362`, `386`, `374`.
 - Direction: higher is better.
 - Caveat: blinking, squinting, glasses, and yaw affect this strongly.
 
 Mouth symmetry score:
 
-- Formula: compares mouth corner height and distance from the estimated face midline.
+- Formula: compares mouth corner height and distance from the estimated face midline in the roll-aligned face-local coordinate space.
 - Landmarks: `61`, `291`.
 - Direction: higher is better.
 - Caveat: speech and expression can change this frame to frame.
@@ -127,7 +129,7 @@ Nose width ratio:
 
 Nose symmetry score:
 
-- Formula: compares left and right nose wing points around the estimated face midline.
+- Formula: compares left and right nose wing points around the estimated face midline in the roll-aligned face-local coordinate space.
 - Landmarks: `129`, `358`.
 - Direction: higher is better.
 - Caveat: small head turns can look like nose asymmetry in 2D.
