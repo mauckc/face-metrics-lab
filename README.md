@@ -1,0 +1,78 @@
+# Face Metrics Lab
+
+Face Metrics Lab is a browser-first TypeScript playground for exploring simple face landmark geometry with MediaPipe Face Landmarker. It uses a webcam feed, an HTML video element, and a canvas overlay to show landmarks and real-time metrics.
+
+This is not a face identity recognition system. It does not perform identity matching, demographic inference, attractiveness scoring, medical assessment, psychological assessment, ranking, or rating.
+
+## Privacy-first design
+
+- Camera processing runs locally in the browser.
+- The MVP has no backend.
+- Images, video frames, dense landmarks, and biometric data are not uploaded.
+- Metrics are calculated in memory from the current camera frame.
+- No accounts, auth, storage, leaderboards, or image upload flows are included.
+
+## Install
+
+```bash
+npm install
+```
+
+## Add the MediaPipe model
+
+Download the MediaPipe Face Landmarker task model and place it here:
+
+```text
+public/models/face_landmarker.task
+```
+
+
+
+At runtime, Vite serves that file at:
+
+```text
+/models/face_landmarker.task
+```
+
+The app checks for this path and shows a helpful message if the model file is missing.
+
+## Run
+
+```bash
+npm run dev
+```
+
+Then open the local Vite URL in a browser and click **Start Camera**. Camera permissions must be granted for the live preview and metrics to run.
+
+## Build and check
+
+```bash
+npm run typecheck
+npm run build
+npm run lint
+```
+
+## Metrics in the MVP
+
+- Mouth open ratio
+- Smile width ratio
+- Left eye openness
+- Right eye openness
+- Blink estimate
+- Face aspect ratio
+- Experimental horizontal symmetry score
+- Head roll estimate
+- Face centered score
+- Tracking quality state
+
+See [docs/metrics.md](docs/metrics.md) for formulas, landmark IDs, and caveats.
+
+## Development roadmap
+
+- Add calibration controls for blink threshold and face-centered scoring.
+- Add optional local-only snapshots of metric values, if explicitly requested.
+- Add more robust head pose using transformation matrices.
+- Add charting for short-lived in-memory metric history.
+- Add more tests around metric functions.
+
+Any future export or save feature must keep the privacy model explicit and documented before implementation.

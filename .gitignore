@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.vite/
+*.local
+*.log
+node_modules/.tmp/
+public/models/*.task
