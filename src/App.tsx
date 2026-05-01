@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { CameraPanel } from "./components/CameraPanel";
 import { FeatureReportPanel } from "./components/FeatureReportPanel";
+import { FeatureSummaryPanel } from "./components/FeatureSummaryPanel";
 import { MetricsPanel } from "./components/MetricsPanel";
 import { PrivacyNotice } from "./components/PrivacyNotice";
 import {
@@ -38,7 +39,7 @@ export default function App(): ReactElement {
   const [calibration, setCalibration] = useState<CalibrationState>(EMPTY_CALIBRATION);
   const [options, setOptions] = useState<OverlayOptions>(DEFAULT_OPTIONS);
   const [blinkThreshold, setBlinkThreshold] = useState(0.16);
-  const [showFeatureReport, setShowFeatureReport] = useState(true);
+  const [showFeatureReport, setShowFeatureReport] = useState(false);
   const [debugFeatureReport, setDebugFeatureReport] = useState(false);
   const [featureReport, setFeatureReport] = useState<CompositeFeatureReport>(() =>
     createCompositeFeatureReport({ landmarks: [], metrics: [], trackingState: "no-face" }),
@@ -174,22 +175,31 @@ export default function App(): ReactElement {
       </section>
 
       <div className="workspace">
-        <CameraPanel
-          options={options}
-          blinkThreshold={blinkThreshold}
-          onMetricsChange={handleMetricsChange}
-          onTrackingChange={handleTrackingChange}
-          onError={setError}
-        />
-        <MetricsPanel
-          metrics={metrics}
-          trackingState={trackingState}
-          qualityChecks={qualityChecks}
-          calibrationStatus={calibration.status}
-          calibrationProgress={getCalibrationProgress(calibration, performance.now())}
-          onStartCalibration={handleStartCalibration}
-        />
-        {showFeatureReport ? <FeatureReportPanel report={featureReport} /> : null}
+        <div className="camera-column">
+          <CameraPanel
+            options={options}
+            blinkThreshold={blinkThreshold}
+            onMetricsChange={handleMetricsChange}
+            onTrackingChange={handleTrackingChange}
+            onError={setError}
+          />
+          <FeatureSummaryPanel
+            report={featureReport}
+            showDetails={showFeatureReport}
+            onToggleDetails={() => setShowFeatureReport((current) => !current)}
+          />
+          {showFeatureReport ? <FeatureReportPanel report={featureReport} /> : null}
+        </div>
+        <div className="inspector-stack">
+          <MetricsPanel
+            metrics={metrics}
+            trackingState={trackingState}
+            qualityChecks={qualityChecks}
+            calibrationStatus={calibration.status}
+            calibrationProgress={getCalibrationProgress(calibration, performance.now())}
+            onStartCalibration={handleStartCalibration}
+          />
+        </div>
       </div>
     </main>
   );

@@ -43,6 +43,7 @@ input {
 .app-header h1,
 .privacy-notice h2,
 .metrics-panel h2,
+.feature-summary-panel h2,
 .feature-report-panel h2,
 .feature-report-panel h3,
 .quality-section h3 {
@@ -74,6 +75,7 @@ input {
 
 .privacy-notice,
 .metrics-panel,
+.feature-summary-panel,
 .feature-report-panel,
 .controls,
 .camera-panel {
@@ -127,8 +129,15 @@ input {
   align-items: start;
 }
 
+.camera-column,
+.inspector-stack {
+  display: grid;
+  gap: 18px;
+}
+
 .camera-panel,
 .metrics-panel,
+.feature-summary-panel,
 .feature-report-panel {
   border-radius: 8px;
   overflow: hidden;
@@ -199,6 +208,7 @@ input {
 }
 
 .metrics-panel,
+.feature-summary-panel,
 .feature-report-panel {
   padding: 16px;
 }
@@ -363,8 +373,88 @@ input {
   white-space: nowrap;
 }
 
-.feature-report-panel {
-  grid-column: 1 / -1;
+.feature-summary-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.compact-score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.compact-score-grid div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  border: 1px solid rgba(218, 226, 239, 0.1);
+  border-radius: 8px;
+  padding: 10px;
+  background: rgba(232, 238, 247, 0.05);
+}
+
+.compact-score-grid span,
+.compact-feature-row small,
+.summary-footer span {
+  color: #aeb9c8;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.compact-score-grid strong {
+  color: #f4f7fb;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.compact-score-grid div:first-child strong {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.compact-feature-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.compact-feature-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid rgba(218, 226, 239, 0.1);
+  padding-top: 10px;
+}
+
+.compact-feature-row dt span {
+  display: block;
+  color: #f4f7fb;
+  font-weight: 800;
+}
+
+.compact-feature-row dd {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+  margin: 0;
+}
+
+.compact-feature-row dd strong {
+  color: #f4f7fb;
+}
+
+.summary-footer {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid rgba(218, 226, 239, 0.1);
+  padding-top: 12px;
+}
+
+.summary-footer .secondary-button {
+  width: 100%;
 }
 
 .report-disclaimer {
