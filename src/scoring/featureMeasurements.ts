@@ -1,6 +1,6 @@
 import type { FaceMetric, NormalizedPoint } from "../vision/landmarkTypes";
 import { LANDMARKS, LANDMARK_GROUPS } from "../vision/landmarkTypes";
-import { angleDegrees, distance2D, estimateFaceBounds, getLandmark, midpoint2D, safeDivide } from "../metrics/geometry";
+import { distance2D, estimateFaceBounds, getLandmark, midpoint2D, safeDivide } from "../metrics/geometry";
 
 export type FeatureMeasurements = ReturnType<typeof measureFeatures>;
 
@@ -15,8 +15,12 @@ export function measureFeatures(landmarks: NormalizedPoint[], metrics: FaceMetri
   const rightEye = eyeMeasurements(landmarks, "right");
   const leftEyeCenter = leftEye.center;
   const rightEyeCenter = rightEye.center;
-  const headRoll = metric.get("head-roll-estimate")?.value ?? eyeRoll(leftEyeCenter, rightEyeCenter);
-  const rollCorrection = headRoll ?? 0;
+  const headRoll = metric.get("head-roll-estimate")?.value ?? eyeRollDegrees(leftEyeCenter, rightEyeCenter);
+  const canthalRoll = headRoll === null ? null : -headRoll;
+  const canthalTiltLeft =
+    leftEye.tilt === null ? null : leftEye.tilt + (canthalRoll ?? 0);
+  const canthalTiltRight =
+    rightEye.tilt === null ? null : rightEye.tilt - (canthalRoll ?? 0);
 
   const mouthLeft = getLandmark(landmarks, LANDMARKS.mouth.leftCorner);
   const mouthRight = getLandmark(landmarks, LANDMARKS.mouth.rightCorner);
@@ -26,7 +30,7 @@ export function measureFeatures(landmarks: NormalizedPoint[], metrics: FaceMetri
   const noseWidth = noseLeft && noseRight ? distance2D(noseLeft, noseRight) : null;
 
   return {
-    faceAspectRatio: metric.get("face-aspect-ratio")?.value ?? (bounds ? safeDivide(bounds.height, bounds.width) : null),
+    faceAspectRatio: faceAspectRatioFromAnchors(landmarks) ?? metric.get("face-aspect-ratio")?.value ?? (bounds ? safeDivide(bounds.height, bounds.width) : null),
     facialWidthHeightProxy: faceWidthHeightProxy(landmarks),
     facialThirdsBalance: facialThirdsBalance(landmarks),
     horizontalSymmetry: metric.get("horizontal-symmetry-score")?.value ?? null,
@@ -35,10 +39,10 @@ export function measureFeatures(landmarks: NormalizedPoint[], metrics: FaceMetri
     jawWidthRatio: jawWidthRatio(landmarks),
     chinHeightRatio: chinHeightRatio(landmarks),
     jawSymmetry: jawSymmetryScore(landmarks, midlineX, faceWidth),
-    canthalTiltLeft: leftEye.tilt === null ? null : leftEye.tilt - rollCorrection,
-    canthalTiltRight: rightEye.tilt === null ? null : rightEye.tilt - rollCorrection,
+    canthalTiltLeft,
+    canthalTiltRight,
     canthalTiltAverage:
-      leftEye.tilt === null || rightEye.tilt === null ? null : (leftEye.tilt + rightEye.tilt) / 2 - rollCorrection,
+      canthalTiltLeft === null || canthalTiltRight === null ? null : (canthalTiltLeft + canthalTiltRight) / 2,
     eyeSpacingRatio:
       leftEye.inner && rightEye.inner && leftEye.width !== null && rightEye.width !== null
         ? safeDivide(distance2D(leftEye.inner, rightEye.inner), (leftEye.width + rightEye.width) / 2)
@@ -82,7 +86,7 @@ function eyeMeasurements(landmarks: NormalizedPoint[], side: "left" | "right") {
   const lower = getLandmark(landmarks, lowerId);
   const width = outer && inner ? distance2D(outer, inner) : null;
   const height = upper && lower ? distance2D(upper, lower) : null;
-  const tilt = outer && inner ? -angleDegrees(inner, outer) : null;
+  const tilt = outer && inner ? canthalTiltDegrees(outer, inner) : null;
 
   return {
     outer,
@@ -95,8 +99,13 @@ function eyeMeasurements(landmarks: NormalizedPoint[], side: "left" | "right") {
   };
 }
 
-function eyeRoll(left: NormalizedPoint | null, right: NormalizedPoint | null): number | null {
-  return left && right ? angleDegrees(left, right) : null;
+function canthalTiltDegrees(outer: NormalizedPoint, inner: NormalizedPoint): number {
+  // Positive means the outer eye corner is higher than the inner corner.
+  return (Math.atan2(inner.y - outer.y, Math.abs(outer.x - inner.x)) * 180) / Math.PI;
+}
+
+function eyeRollDegrees(left: NormalizedPoint | null, right: NormalizedPoint | null): number | null {
+  return left && right ? (Math.atan2(right.y - left.y, right.x - left.x) * 180) / Math.PI : null;
 }
 
 function faceWidthHeightProxy(landmarks: NormalizedPoint[]): number | null {
@@ -105,6 +114,16 @@ function faceWidthHeightProxy(landmarks: NormalizedPoint[]): number | null {
   const brow = getLandmark(landmarks, LANDMARKS.face.midBrow);
   const mouth = getLandmark(landmarks, LANDMARKS.face.mouthCenter);
   return leftCheek && rightCheek && brow && mouth ? safeDivide(distance2D(leftCheek, rightCheek), distance2D(brow, mouth)) : null;
+}
+
+function faceAspectRatioFromAnchors(landmarks: NormalizedPoint[]): number | null {
+  const forehead = getLandmark(landmarks, LANDMARKS.face.forehead);
+  const chin = getLandmark(landmarks, LANDMARKS.face.chin);
+  const leftCheek = getLandmark(landmarks, LANDMARKS.face.leftCheek);
+  const rightCheek = getLandmark(landmarks, LANDMARKS.face.rightCheek);
+  return forehead && chin && leftCheek && rightCheek
+    ? safeDivide(distance2D(forehead, chin), distance2D(leftCheek, rightCheek))
+    : null;
 }
 
 function facialThirdsBalance(landmarks: NormalizedPoint[]): number | null {
@@ -163,14 +182,17 @@ function jawWidthRatio(landmarks: NormalizedPoint[]): number | null {
 }
 
 function chinHeightRatio(landmarks: NormalizedPoint[]): number | null {
-  const mouth = getLandmark(landmarks, LANDMARKS.mouth.lowerInnerLip);
+  const upperLip = getLandmark(landmarks, LANDMARKS.mouth.upperOuterLip);
+  const lowerLip = getLandmark(landmarks, LANDMARKS.mouth.lowerOuterLip);
   const chin = getLandmark(landmarks, LANDMARKS.face.chin);
   const nose = getLandmark(landmarks, LANDMARKS.nose.tip);
-  if (!mouth || !chin || !nose) {
+  if (!upperLip || !lowerLip || !chin || !nose) {
     return null;
   }
 
-  return safeDivide(Math.abs(chin.y - mouth.y), Math.abs(chin.y - nose.y));
+  // Use the midpoint between outer lip anchors so mouth opening does not drive the score.
+  const mouthCenter = midpoint2D(upperLip, lowerLip);
+  return safeDivide(Math.abs(chin.y - mouthCenter.y), Math.abs(chin.y - nose.y));
 }
 
 function jawSymmetryScore(landmarks: NormalizedPoint[], midlineX: number | null, faceWidth: number | null): number | null {

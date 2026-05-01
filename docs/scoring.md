@@ -19,7 +19,7 @@ Feature scores with missing data or low confidence are excluded from the weighte
 
 Canthal tilt, left/right/average:
 
-- Formula: angle between inner and outer eye corners, with positive values meaning the outer corner is higher after image-coordinate correction. The average item applies the same head-roll correction when the head roll estimate is available.
+- Formula: side-invariant angle between inner and outer eye corners, with positive values meaning the outer corner is higher after image-coordinate correction. The left and right items use opposite head-roll correction signs; the average is computed from the corrected left/right values.
 - Landmarks: left eye `33`, `133`; right eye `362`, `263`.
 - Direction: experimental target range.
 - Caveat: head roll, yaw, lens distortion, and camera angle can strongly affect the reading.
@@ -51,7 +51,7 @@ Brow-eye distance:
 
 Face aspect ratio:
 
-- Formula: detected face height divided by detected face width.
+- Formula: forehead-to-chin landmark distance divided by cheek-to-cheek landmark distance, falling back to detected bounds if needed.
 - Landmarks: face bounds from detected landmarks, with reference points `10`, `152`, `234`, `454`.
 - Direction: target range.
 - Caveat: hairline is not measured, so this is based on detected facial landmarks only.
@@ -81,10 +81,10 @@ Jaw width ratio:
 
 Chin height ratio:
 
-- Formula: lower lip-to-chin distance divided by lower-face height.
-- Landmarks: `14`, `1`, `152`.
+- Formula: outer-lip midpoint to chin distance divided by lower-face height.
+- Landmarks: `0`, `17`, `1`, `152`.
 - Direction: target range.
-- Caveat: mouth opening, facial hair, and chin landmark jitter can affect the estimate.
+- Caveat: facial hair, mouth expression, and chin landmark jitter can affect the estimate.
 
 Jaw symmetry:
 
