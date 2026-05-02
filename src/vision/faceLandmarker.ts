@@ -1,6 +1,6 @@
 import { FaceLandmarker, FilesetResolver, type FaceLandmarkerResult } from "@mediapipe/tasks-vision";
 
-export const FACE_LANDMARKER_MODEL_PATH = "/models/face_landmarker.task";
+export const FACE_LANDMARKER_MODEL_PATH = `${import.meta.env.BASE_URL}models/face_landmarker.task`;
 
 const WASM_ASSET_PATH = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm";
 

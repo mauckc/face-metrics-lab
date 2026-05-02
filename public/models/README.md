@@ -12,10 +12,16 @@ The app expects the file at:
 public/models/face_landmarker.task
 ```
 
-Vite serves it in the browser at:
+Vite serves it relative to the configured base path. In local development, it is available at:
 
 ```text
 /models/face_landmarker.task
 ```
 
-The model is not committed here because it is a large external asset. Download the Face Landmarker task model from the official MediaPipe model resources, then place it in this folder manually.
+In the GitHub Pages deployment, it is available at:
+
+```text
+/face-metrics-lab/models/face_landmarker.task
+```
+
+The model is committed so the GitHub Pages workflow can include it in the static build artifact. Because GitHub Pages serves static assets publicly, this file is publicly downloadable from the hosted site.

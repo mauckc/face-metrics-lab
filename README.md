@@ -20,21 +20,27 @@ npm install
 
 ## Add the MediaPipe model
 
-Download the MediaPipe Face Landmarker task model and place it here:
+The MediaPipe Face Landmarker task model is served as a public static asset. For local development and GitHub Pages deployment, keep it here:
 
 ```text
 public/models/face_landmarker.task
 ```
 
-
-
-At runtime, Vite serves that file at:
+At runtime, the app resolves the model relative to the Vite base path. In local dev, Vite serves it at:
 
 ```text
 /models/face_landmarker.task
 ```
 
+On GitHub Pages, the same file is served at:
+
+```text
+/face-metrics-lab/models/face_landmarker.task
+```
+
 The app checks for this path and shows a helpful message if the model file is missing.
+
+Because GitHub Pages serves static assets publicly, the committed model file is publicly downloadable from the deployed site.
 
 ## Run
 
@@ -51,6 +57,16 @@ npm run typecheck
 npm run build
 npm run lint
 ```
+
+## Deploy to GitHub Pages
+
+Pushes to `main` run the GitHub Pages workflow in `.github/workflows/deploy-pages.yml`. The workflow installs dependencies, typechecks, builds `dist`, and deploys the static artifact to:
+
+```text
+https://mauckc.github.io/face-metrics-lab/
+```
+
+The hosted app remains browser-only. It has no backend, accounts, auth, uploads, server storage, or cloud processing for camera frames, landmarks, metrics, blendshapes, or matrices.
 
 ## Metrics in the MVP
 
