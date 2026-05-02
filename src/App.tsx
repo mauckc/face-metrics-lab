@@ -22,6 +22,7 @@ import type { FaceMetric, NormalizedPoint, OverlayOptions, QualityChecks, Tracki
 const DEFAULT_OPTIONS: OverlayOptions = {
   showSparsePoints: true,
   showFaceMesh: true,
+  showDenseMeshPoints: false,
   showMetricLabels: true,
   showLandmarkIds: false,
 };
@@ -127,6 +128,14 @@ export default function App(): ReactElement {
         <label>
           <input type="checkbox" checked={options.showFaceMesh} onChange={() => updateOption("showFaceMesh")} />
           Face mesh
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={options.showDenseMeshPoints}
+            onChange={() => updateOption("showDenseMeshPoints")}
+          />
+          Dense mesh points
         </label>
         <label>
           <input

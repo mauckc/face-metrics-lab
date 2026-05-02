@@ -2,6 +2,8 @@
 
 MediaPipe Face Landmarker returns many normalized face landmarks. This MVP uses a small subset for simple geometric metrics and overlay connections.
 
+The **Dense mesh points** overlay control draws every landmark returned for the current face as a small local-only canvas dot. Those dense points are visual references only; adding them to the overlay does not add new metrics, recognition, matching, demographic inference, or uploads.
+
 ## Mouth landmarks
 
 - `0`: upper outer lip reference

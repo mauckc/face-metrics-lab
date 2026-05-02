@@ -43,6 +43,7 @@ export type MetricContext = {
 export type OverlayOptions = {
   showSparsePoints: boolean;
   showFaceMesh: boolean;
+  showDenseMeshPoints: boolean;
   showMetricLabels: boolean;
   showLandmarkIds: boolean;
 };

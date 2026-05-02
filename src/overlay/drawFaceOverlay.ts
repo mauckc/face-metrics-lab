@@ -55,6 +55,10 @@ export function drawFaceOverlay({
       drawPolyline(context, landmarks, NOSE, width, height, "rgba(176, 150, 255, 0.85)", 1.5);
     }
 
+    if (options.showDenseMeshPoints) {
+      drawDensePoints(context, landmarks, width, height);
+    }
+
     if (options.showSparsePoints) {
       drawPoints(context, landmarks, SPARSE_POINTS, width, height, options.showLandmarkIds);
     }
@@ -65,6 +69,23 @@ export function drawFaceOverlay({
   }
 
   context.restore();
+}
+
+function drawDensePoints(
+  context: CanvasRenderingContext2D,
+  landmarks: NormalizedPoint[],
+  width: number,
+  height: number,
+): void {
+  context.fillStyle = "rgba(110, 231, 216, 0.72)";
+
+  landmarks.forEach((point) => {
+    const x = point.x * width;
+    const y = point.y * height;
+    context.beginPath();
+    context.arc(x, y, 1.35, 0, Math.PI * 2);
+    context.fill();
+  });
 }
 
 function drawPolyline(

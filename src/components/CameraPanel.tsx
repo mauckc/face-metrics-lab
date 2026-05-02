@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import type { ReactElement } from "react";
+import type { MutableRefObject, ReactElement } from "react";
 import { calculateFaceMetrics, getTrackingState } from "../metrics";
 import { drawFaceOverlay } from "../overlay/drawFaceOverlay";
 import { createFaceLandmarker, detectFaceForVideo } from "../vision/faceLandmarker";
 import type { FaceMetric, NormalizedPoint, OverlayOptions, TrackingState } from "../vision/landmarkTypes";
 
 type CameraStatus = "idle" | "starting" | "running" | "error";
+const DEFAULT_PREVIEW_ASPECT_RATIO = "16 / 9";
 
 export function CameraPanel({
   options,
@@ -27,6 +28,8 @@ export function CameraPanel({
   const optionsRef = useRef(options);
   const blinkThresholdRef = useRef(blinkThreshold);
   const [status, setStatus] = useState<CameraStatus>("idle");
+  const [previewAspectRatio, setPreviewAspectRatio] = useState(DEFAULT_PREVIEW_ASPECT_RATIO);
+  const previewAspectRatioRef = useRef(DEFAULT_PREVIEW_ASPECT_RATIO);
 
   useEffect(() => {
     optionsRef.current = options;
@@ -75,11 +78,13 @@ export function CameraPanel({
       streamRef.current = stream;
       video.srcObject = stream;
       await video.play();
+      updatePreviewAspectRatio(video, previewAspectRatioRef, setPreviewAspectRatio);
 
       const landmarker = await createFaceLandmarker();
       setStatus("running");
 
       const renderFrame = (): void => {
+        updatePreviewAspectRatio(video, previewAspectRatioRef, setPreviewAspectRatio);
         const result = detectFaceForVideo(landmarker, video, performance.now());
         const faceCount = result.faceLandmarks.length;
         const trackingState = getTrackingState(faceCount);
@@ -110,6 +115,8 @@ export function CameraPanel({
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
       setStatus("error");
+      previewAspectRatioRef.current = DEFAULT_PREVIEW_ASPECT_RATIO;
+      setPreviewAspectRatio(DEFAULT_PREVIEW_ASPECT_RATIO);
       onMetricsChange([], [], 0);
       onTrackingChange("no-face");
       onError(getFriendlyErrorMessage(error));
@@ -118,7 +125,7 @@ export function CameraPanel({
 
   return (
     <section className="camera-panel" aria-label="Camera preview">
-      <div className="canvas-shell">
+      <div className="canvas-shell" style={{ aspectRatio: previewAspectRatio }}>
         <video ref={videoRef} muted playsInline className="source-video" />
         <canvas ref={canvasRef} className="overlay-canvas" />
         {status !== "running" ? (
@@ -135,6 +142,25 @@ export function CameraPanel({
       </div>
     </section>
   );
+}
+
+function updatePreviewAspectRatio(
+  video: HTMLVideoElement,
+  previewAspectRatioRef: MutableRefObject<string>,
+  setPreviewAspectRatio: (aspectRatio: string) => void,
+): void {
+  const { videoWidth, videoHeight } = video;
+  if (videoWidth === 0 || videoHeight === 0) {
+    return;
+  }
+
+  const nextAspectRatio = `${videoWidth} / ${videoHeight}`;
+  if (previewAspectRatioRef.current === nextAspectRatio) {
+    return;
+  }
+
+  previewAspectRatioRef.current = nextAspectRatio;
+  setPreviewAspectRatio(nextAspectRatio);
 }
 
 function getFriendlyErrorMessage(error: unknown): string {
