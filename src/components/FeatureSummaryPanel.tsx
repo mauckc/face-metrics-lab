@@ -23,6 +23,7 @@ export function FeatureSummaryPanel({
   const summaryFeatures = SUMMARY_FEATURE_IDS.map((id) => report.features.find((feature) => feature.id === id)).filter(
     (feature): feature is FeatureScore => Boolean(feature),
   );
+  const scanQuality = report.features.find((feature) => feature.id === "scan-quality-composite");
 
   return (
     <aside className="feature-summary-panel" aria-label="Feature summary">
@@ -36,11 +37,13 @@ export function FeatureSummaryPanel({
 
       <section className="compact-score-grid" aria-label="Feature score summary">
         <div>
-          <span>Overall</span>
+          <span>Geometry index</span>
           <strong>{formatScore(report.overallScore)}</strong>
         </div>
-        <FeatureCallout label="Best" feature={report.bestFeature} />
-        <FeatureCallout label="Weakest" feature={report.weakestFeature} />
+        <div>
+          <span>Scan quality</span>
+          <strong>{formatScore(scanQuality?.score ?? null)}</strong>
+        </div>
       </section>
 
       {summaryFeatures.length === 0 ? (
@@ -71,14 +74,5 @@ export function FeatureSummaryPanel({
         </button>
       </div>
     </aside>
-  );
-}
-
-function FeatureCallout({ label, feature }: { label: string; feature: FeatureScore | null }): ReactElement {
-  return (
-    <div>
-      <span>{label}</span>
-      <strong>{feature ? `${feature.label} ${formatScore(feature.score)}` : "n/a"}</strong>
-    </div>
   );
 }

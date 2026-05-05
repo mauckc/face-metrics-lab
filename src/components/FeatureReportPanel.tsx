@@ -5,6 +5,7 @@ import type { CompositeFeatureReport, FeatureCategory, FeatureScore } from "../s
 
 export function FeatureReportPanel({ report }: { report: CompositeFeatureReport }): ReactElement {
   const hasFeatures = report.features.length > 0;
+  const scanQuality = report.features.find((feature) => feature.id === "scan-quality-composite");
 
   return (
     <aside className="feature-report-panel" aria-label="Experimental feature report">
@@ -18,7 +19,7 @@ export function FeatureReportPanel({ report }: { report: CompositeFeatureReport 
 
       <p className="report-disclaimer">
         This report uses simple landmark geometry heuristics. Scores are experimental, camera-dependent, and not an
-        objective measure of attractiveness or personal value.
+        objective personal evaluation.
       </p>
 
       {!hasFeatures ? (
@@ -27,11 +28,13 @@ export function FeatureReportPanel({ report }: { report: CompositeFeatureReport 
         <>
           <section className="score-summary" aria-label="Feature score summary">
             <div>
-              <span>Overall Experimental Feature Score</span>
+              <span>Experimental geometry index</span>
               <strong>{formatScore(report.overallScore)}</strong>
             </div>
-            <FeatureCallout label="Best feature" feature={report.bestFeature} />
-            <FeatureCallout label="Weakest feature" feature={report.weakestFeature} />
+            <div>
+              <span>Scan quality</span>
+              <strong>{formatScore(scanQuality?.score ?? null)}</strong>
+            </div>
           </section>
 
           <section className="quality-warnings" aria-label="Feature report quality warnings">
@@ -51,15 +54,6 @@ export function FeatureReportPanel({ report }: { report: CompositeFeatureReport 
         </>
       )}
     </aside>
-  );
-}
-
-function FeatureCallout({ label, feature }: { label: string; feature: FeatureScore | null }): ReactElement {
-  return (
-    <div>
-      <span>{label}</span>
-      <strong>{feature ? `${feature.label} ${formatScore(feature.score)}` : "Not enough reliable data"}</strong>
-    </div>
   );
 }
 

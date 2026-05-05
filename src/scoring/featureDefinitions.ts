@@ -48,4 +48,3 @@ export const FEATURE_WEIGHTS = {
 } as const;
 
 export const MIN_FEATURE_CONFIDENCE = 0.35;
-export const BEST_WEAKEST_CONFIDENCE = 0.6;

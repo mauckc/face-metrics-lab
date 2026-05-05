@@ -1,6 +1,6 @@
 import { clamp } from "../metrics/geometry";
 import { LANDMARKS } from "../vision/landmarkTypes";
-import { BEST_WEAKEST_CONFIDENCE, FEATURE_WEIGHTS, MIN_FEATURE_CONFIDENCE } from "./featureDefinitions";
+import { FEATURE_WEIGHTS, MIN_FEATURE_CONFIDENCE } from "./featureDefinitions";
 import { measureFeatures } from "./featureMeasurements";
 import { formatDegrees, formatRatio, scoreHigherIsBetter, scoreLowerIsBetter, scoreTargetRange, weightedAverage } from "./normalize";
 import type { CompositeFeatureReport, FeatureReportInput, FeatureScore } from "./types";
@@ -10,8 +10,6 @@ export function createCompositeFeatureReport({ landmarks, metrics, trackingState
     return {
       overallScore: null,
       confidence: 0,
-      bestFeature: null,
-      weakestFeature: null,
       features: [],
       qualityWarnings: ["Feature report appears when exactly one face is detected."],
     };
@@ -307,15 +305,10 @@ export function createCompositeFeatureReport({ landmarks, metrics, trackingState
     confidenceValues.length === 0
       ? 0
       : clamp((confidenceValues.reduce((sum, value) => sum + value, 0) / confidenceValues.length) * (0.65 + qualityConfidence * 0.35));
-  const ranked = features
-    .filter((item) => item.category !== "quality" && item.score !== null && item.confidence >= BEST_WEAKEST_CONFIDENCE)
-    .sort((a, b) => a.score! - b.score!);
 
   return {
     overallScore,
     confidence: reportConfidence,
-    bestFeature: ranked.length > 0 ? ranked[ranked.length - 1] : null,
-    weakestFeature: ranked.length > 0 ? ranked[0] : null,
     features,
     qualityWarnings,
   };

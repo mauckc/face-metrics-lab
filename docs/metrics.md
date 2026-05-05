@@ -1,6 +1,6 @@
 # Metrics
 
-All metrics are simple geometric estimates calculated from MediaPipe normalized face landmarks. They are intended for local experimentation, not identity recognition, attractiveness scoring, diagnosis, or psychological assessment.
+All metrics are simple geometric estimates calculated from MediaPipe normalized face landmarks. They are intended for local experimentation, not identity recognition, personal evaluation, diagnosis, or psychological assessment.
 
 ## Reliability layer
 

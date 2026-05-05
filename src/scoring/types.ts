@@ -22,8 +22,6 @@ export type FeatureScore = {
 export type CompositeFeatureReport = {
   overallScore: number | null;
   confidence: number;
-  bestFeature: FeatureScore | null;
-  weakestFeature: FeatureScore | null;
   features: FeatureScore[];
   qualityWarnings: string[];
 };

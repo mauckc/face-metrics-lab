@@ -1,8 +1,8 @@
 # Experimental Feature Report
 
-The experimental feature report is a local-only heuristic layer built on top of MediaPipe face landmarks and the existing raw metrics. It turns simple 2D geometric measurements into feature-level scores from `0` to `100`, then computes a weighted composite labeled **Experimental Feature Score** in the UI.
+The experimental feature report is a local-only heuristic layer built on top of MediaPipe face landmarks and the existing raw metrics. It turns simple 2D geometric measurements into feature-level scores from `0` to `100`, then computes a weighted composite labeled **Experimental Geometry Index** in the UI.
 
-This is for entertainment and geometry exploration only. It is camera-dependent, landmark-dependent, and not an objective measure of attractiveness, worth, status, health, personality, or social value. It does not perform identity recognition, face matching, demographic inference, race or ethnicity inference, age prediction, gender prediction, medical assessment, psychological assessment, ranking, or leaderboard scoring.
+This is for geometry exploration only. It is camera-dependent, landmark-dependent, and not an objective personal evaluation or measure of worth, status, health, personality, or social value. It does not perform identity recognition, face matching, demographic inference, race or ethnicity inference, age prediction, gender prediction, medical assessment, psychological assessment, ranking, or leaderboard scoring.
 
 ## How scoring works
 

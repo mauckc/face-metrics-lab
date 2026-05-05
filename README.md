@@ -2,7 +2,7 @@
 
 Face Metrics Lab is a browser-first TypeScript playground for exploring simple face landmark geometry with MediaPipe Face Landmarker. It uses a webcam feed, an HTML video element, and a canvas overlay to show landmarks and real-time metrics.
 
-This is not a face identity recognition system. It does not perform identity matching, demographic inference, attractiveness scoring, medical assessment, psychological assessment, ranking, or rating.
+This is not a face identity recognition system. It does not perform identity matching, demographic inference, personal evaluation, medical assessment, psychological assessment, ranking, or rating.
 
 ## Privacy-first design
 
@@ -85,9 +85,9 @@ See [docs/metrics.md](docs/metrics.md) for formulas, landmark IDs, and caveats.
 
 ## Experimental feature report
 
-The app includes an optional local-only **Experimental Feature Score** report. It uses simple landmark geometry heuristics to show feature-level scores and a weighted composite score for entertainment and geometry exploration.
+The app includes an optional local-only **Experimental Geometry Index** report. It uses simple landmark geometry heuristics to show feature-level scores and a weighted composite index for geometry exploration.
 
-The report is experimental, camera-dependent, and not an objective measure of attractiveness or personal value. It does not upload images, video, landmarks, or metrics, and it does not perform identity recognition, face matching, demographic inference, medical claims, psychological claims, ranking, auth, storage, or leaderboards.
+The report is experimental, camera-dependent, and not an objective personal evaluation. It does not upload images, video, landmarks, or metrics, and it does not perform identity recognition, face matching, demographic inference, medical claims, psychological claims, ranking, auth, storage, or leaderboards.
 
 See [docs/scoring.md](docs/scoring.md) for feature formulas, target ranges, landmark choices, weights, confidence behavior, and caveats.
 
